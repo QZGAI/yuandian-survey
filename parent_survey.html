@@ -228,18 +228,9 @@ const LEANCLOUD_API = 'https://please-replace.api.lncldglobal.com';
 // type: 'single','multi','quiz'
 // quiz: has correctIdx, reveal{answer,detail}
 const questions = [
+  // ===== 第一部分：猜一猜（有答案的冲击题） =====
   {
-    id:'q1',type:'single',
-    label:'您的孩子目前在读几年级？',sub:'',
-    opts:['小学1-3年级','小学4-6年级','初中','高中']
-  },
-  {
-    id:'q2',type:'single',
-    label:'您对"AI+教育"这个话题的了解程度如何？',sub:'',
-    opts:['经常关注，已经在实践','有所了解，但不知道怎么开始','听过但不太懂','完全没接触过']
-  },
-  {
-    id:'q3',type:'quiz',
+    id:'q1',type:'quiz',
     label:'您猜，2025年全国青少年AI创新挑战赛有多少中小学生报名参赛？',
     sub:'这是教育部白名单赛事，覆盖小学到高中',
     opts:['1.2万人','5.8万人','14.2万人','28万人'],
@@ -247,12 +238,7 @@ const questions = [
     reveal:{answer:'14.2万人',detail:'14.2万名中小学生参加了这项国家级AI赛事。也就是说，可能您孩子的同学里，已经有人在备赛了。'}
   },
   {
-    id:'q4',type:'single',
-    label:'您的孩子目前使用AI工具的情况？',sub:'如豆包、Kimi、通义千问等',
-    opts:['经常使用，已有一定基础','偶尔用过，但不深入','没用过，但孩子感兴趣','没用过，也不太了解']
-  },
-  {
-    id:'q5',type:'quiz',
+    id:'q2',type:'quiz',
     label:'华为少年开发者AI大赛中，获得一等奖的小学生团队有多少支？',
     sub:'这些小学生做出了真实可用的AI产品',
     opts:['3支','7支','14支','21支'],
@@ -260,12 +246,7 @@ const questions = [
     reveal:{answer:'14支小学队伍',detail:'14支小学生团队获一等奖。他们做出了AI海洋垃圾清理机器人、视障人士智能导盲杖等真实产品——不是玩具，是能解决真问题的东西。这些孩子可能和您家孩子一样大。'}
   },
   {
-    id:'q6',type:'multi',
-    label:'关于AI时代的教育，您最担心的是什么？',sub:'可多选',
-    opts:['孩子未来被AI取代，缺乏竞争力','不知道该培养什么能力','怕孩子沉迷AI、用AI偷懒抄作业','学校教的东西跟不上时代变化','不确定市面上AI课程是否靠谱']
-  },
-  {
-    id:'q7',type:'quiz',
+    id:'q3',type:'quiz',
     label:'中国最大的黑客松比赛AdventureX，最小的参赛选手几岁？',
     sub:'这个比赛有800多名选手参加，来自182个国家，奖金超过100万元',
     opts:['16岁','14岁','11岁','8岁'],
@@ -273,12 +254,7 @@ const questions = [
     reveal:{answer:'11岁',detail:'最小选手只有11岁，和五六年级的孩子一样大。更让人意外的是，这整个比赛是两名杭州高中生自己组织的——他们募集了100多万元，办出了全中国最大的黑客松。'}
   },
   {
-    id:'q8',type:'single',
-    label:'您最希望孩子具备哪项AI时代的核心能力？',sub:'',
-    opts:['用AI提升学习效率、提高成绩','培养批判性思维和独立判断力','学会用AI创造作品（写作、设计、编程等）','综合能力——学得快、想得深、做得出']
-  },
-  {
-    id:'q9',type:'quiz',
+    id:'q4',type:'quiz',
     label:'苏州一位男孩从几岁开始学编程，高二就拿下了苹果全球开发者大奖？',
     sub:'他现在已经在苹果App Store上架了多款应用',
     opts:['10岁','8岁','6岁','4岁'],
@@ -286,36 +262,57 @@ const questions = [
     reveal:{answer:'6岁',detail:'苏州男孩马文韬，6岁开始编程，高二获Apple Swift学生挑战赛全球大奖。同年还有3位中国高中生在这项全球赛事中获奖。起步早的孩子，高中就已经站在国际舞台上了。'}
   },
   {
-    id:'q10',type:'single',
-    label:'您的孩子每天花在课外补习/辅导上的时间大约是？',sub:'',
-    opts:['基本不补习','1小时以内','1-2小时','2小时以上']
-  },
-  {
-    id:'q11',type:'quiz',
+    id:'q5',type:'quiz',
     label:'2025年IOI国际信息学奥赛，宁波一名高二学生的成绩比OpenAI的最强AI高出多少分？',
     sub:'这件事震动了整个AI行业',
     opts:['高出12分','高出58分','高出103分','低于AI'],
     correctIdx:1,
     reveal:{answer:'高出58分',detail:'宁波镇海中学刘恒熙591分夺得全球冠军，OpenAI最强AI系统仅得533分排第6。中国队4名高中生全部金牌。会用AI的人，能超越AI本身。'}
   },
+  // ===== 第二部分：调研题（开放式问题） =====
   {
-    id:'q12',type:'single',
-    label:'五一假期，您是否考虑让孩子参加有价值的学习体验活动？',sub:'',
-    opts:['正在找，希望有好的推荐','有兴趣，但要看具体内容和安排','已有安排','暂时没有计划']
+    id:'q6',type:'single',
+    label:'您的孩子目前在读几年级？',sub:'',
+    opts:['小学1-3年级','小学4-6年级','初中','高中']
+  },
+  {
+    id:'q7',type:'single',
+    label:'您对"AI+教育"这个话题的了解程度如何？',sub:'',
+    opts:['经常关注，已经在实践','有所了解，但不知道怎么开始','听过但不太懂','完全没接触过']
+  },
+  {
+    id:'q8',type:'single',
+    label:'您的孩子目前使用AI工具的情况？',sub:'如豆包、Kimi、通义千问等',
+    opts:['经常使用，已有一定基础','偶尔用过，但不深入','没用过，但孩子感兴趣','没用过，也不太了解']
+  },
+  {
+    id:'q9',type:'multi',
+    label:'关于AI时代的教育，您最担心的是什么？',sub:'可多选',
+    opts:['孩子未来被AI取代，缺乏竞争力','不知道该培养什么能力','怕孩子沉迷AI、用AI偷懒抄作业','学校教的东西跟不上时代变化','不确定市面上AI课程是否靠谱']
+  },
+  {
+    id:'q10',type:'single',
+    label:'您最希望孩子具备哪项AI时代的核心能力？',sub:'',
+    opts:['用AI提升学习效率、提高成绩','培养批判性思维和独立判断力','学会用AI创造作品（写作、设计、编程等）','综合能力——学得快、想得深、做得出']
+  },
+  {
+    id:'q11',type:'single',
+    label:'您的孩子每天花在课外补习/辅导上的时间大约是？',sub:'',
+    opts:['基本不补习','1小时以内','1-2小时','2小时以上']
   }
 ];
 
 // ========== SCORING ==========
 function calcScore(a){
   let s=0;
-  // q2 AI awareness
-  s += [30,20,10,5][a.q2]||0;
-  // q4 AI usage
-  s += [30,20,15,5][a.q4]||0;
-  // q8 desired ability
-  s += [15,20,22,25][a.q8]||0;
-  // q6 concerns count
-  const cnt=(a.q6||[]).length;
+  // q7 AI awareness
+  s += [30,20,10,5][a.q7]||0;
+  // q8 AI usage
+  s += [30,20,15,5][a.q8]||0;
+  // q10 desired ability
+  s += [15,20,22,25][a.q10]||0;
+  // q9 concerns count
+  const cnt=(a.q9||[]).length;
   s += cnt>=3?15:cnt===2?10:cnt>=1?5:0;
   return Math.min(s,100);
 }
@@ -467,8 +464,8 @@ function showResult(){
   const type=score>=75?'pioneer':score>=45?'aware':'explorer';
   const r=resultTypes[type];
   const qs=calcQuizScore(answers);
-  const cogPct=Math.round(([30,20,10,5][answers.q2]||0)/30*100);
-  const pracPct=Math.round(([30,20,15,5][answers.q4]||0)/30*100);
+  const cogPct=Math.round(([30,20,10,5][answers.q7]||0)/30*100);
+  const pracPct=Math.round(([30,20,15,5][answers.q8]||0)/30*100);
 
   let html=`
     <div class="result-header">
