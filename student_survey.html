@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI创造力测试 - 原点智学</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0b0d1a;--card:#141828;--border:#1f2545;
+  --accent:#6366f1;--accent2:#a855f7;--accent3:#ec4899;
+  --glow:rgba(99,102,241,.3);
+  --text:#eef0f6;--text2:#9195b0;--text3:#5c607a;
+  --success:#22c55e;--danger:#ef4444;
+  --radius:14px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,'Noto Sans SC','PingFang SC','Helvetica Neue',sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow:hidden}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;transition:transform .4s cubic-bezier(.4,0,.2,1),opacity .4s;will-change:transform,opacity}
+.screen.hidden-left{transform:translateX(-100%);opacity:0;pointer-events:none}
+.screen.hidden-right{transform:translateX(100%);opacity:0;pointer-events:none}
+.screen.hidden-down{transform:translateY(100%);opacity:0;pointer-events:none}
+.screen.active{transform:none;opacity:1;pointer-events:auto}
+
+.progress-wrap{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--bg);padding:12px 20px 8px;display:none}
+.progress-wrap.show{display:block}
+.progress-bar-bg{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));border-radius:2px;transition:width .4s}
+.progress-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.progress-info .back-btn{color:var(--text2);font-size:14px;cursor:pointer;padding:4px 0}
+.progress-info .back-btn:active{opacity:.6}
+.progress-info .step-text{color:var(--text3);font-size:12px}
+
+.splash{justify-content:center;align-items:center;padding:32px 24px;text-align:center;overflow-y:auto}
+.brand-tag{display:inline-block;font-size:11px;color:var(--accent2);border:1px solid rgba(168,85,247,.3);border-radius:20px;padding:4px 14px;margin-bottom:16px;letter-spacing:1px}
+.splash h1{font-size:24px;font-weight:800;line-height:1.4;margin-bottom:8px;background:linear-gradient(135deg,#c084fc,#818cf8,#fb7185);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.splash .subtitle{color:var(--text2);font-size:13px;margin-bottom:20px}
+.splash .fun-emoji{font-size:52px;margin-bottom:16px;animation:bounce 2s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+/* Fun facts strip */
+.facts-strip{display:flex;gap:8px;overflow-x:auto;padding:0 0 16px;margin-bottom:20px;-webkit-overflow-scrolling:touch}
+.facts-strip::-webkit-scrollbar{display:none}
+.fs-card{min-width:160px;padding:14px;background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(168,85,247,.08));border:1px solid rgba(168,85,247,.15);border-radius:12px;text-align:left}
+.fs-card .fs-num{font-size:20px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.fs-card .fs-txt{font-size:11px;color:var(--text2);margin-top:2px;line-height:1.4}
+
+.btn{display:block;width:100%;max-width:320px;margin:0 auto;padding:15px;border:none;border-radius:var(--radius);font-size:16px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));color:#fff;box-shadow:0 4px 20px var(--glow)}
+.btn-primary:disabled{opacity:.35;pointer-events:none}
+
+.q-body{flex:1;display:flex;flex-direction:column;padding:68px 20px 24px;overflow-y:auto}
+.q-label{font-size:17px;font-weight:600;margin-bottom:4px;line-height:1.5}
+.q-sub{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.5}
+.options{display:flex;flex-direction:column;gap:9px;flex:1}
+.opt{padding:14px 16px;background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);font-size:14px;color:var(--text);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:10px}
+.opt:active{transform:scale(.98)}
+.opt .check{width:20px;height:20px;border-radius:50%;border:2px solid var(--text3);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:11px;color:transparent}
+.opt.multi .check{border-radius:5px}
+.opt.selected{border-color:var(--accent2);background:rgba(168,85,247,.1)}
+.opt.selected .check{border-color:var(--accent2);background:var(--accent2);color:#fff}
+.q-footer{padding:14px 0 env(safe-area-inset-bottom,12px)}
+
+.reveal-box{margin:16px 0;padding:16px;border-radius:var(--radius);background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(168,85,247,.08));border:1px solid rgba(168,85,247,.2);display:none}
+.reveal-box.show{display:block;animation:fadeIn .4s}
+.reveal-box .answer-tag{font-size:11px;color:var(--accent2);font-weight:600;margin-bottom:4px;letter-spacing:1px}
+.reveal-box .answer-text{font-size:15px;font-weight:700;color:#fff;margin-bottom:6px}
+.reveal-box .answer-detail{font-size:12px;color:var(--text2);line-height:1.6}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.result{padding:24px 20px;overflow-y:auto;flex:1;text-align:center}
+.result-emoji{font-size:60px;margin:16px 0 10px;animation:bounce 2s infinite}
+.result-type{font-size:22px;font-weight:800;margin-bottom:10px;background:linear-gradient(135deg,#c084fc,#818cf8,#fb7185);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.result-desc{font-size:14px;color:var(--text);line-height:1.7;max-width:320px;margin:0 auto 20px;padding:0 8px}
+
+.quiz-summary{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin:0 auto 20px;max-width:300px}
+.quiz-summary .qs-label{font-size:12px;color:var(--text2);margin-bottom:4px}
+.quiz-summary .qs-score{font-size:20px;font-weight:700;color:var(--accent2)}
+.quiz-summary .qs-comment{font-size:12px;color:var(--text3);margin-top:4px}
+
+.result-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin:0 auto 16px;max-width:340px;text-align:left}
+.result-card h3{font-size:14px;font-weight:600;color:var(--accent2);margin-bottom:8px}
+.result-card p{font-size:13px;color:var(--text2);line-height:1.7}
+.result-card .highlight{color:var(--accent2);font-weight:600;margin-top:8px;display:block}
+
+.idol-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin:0 auto 16px;max-width:340px;text-align:left}
+.idol-card .idol-header{font-size:12px;color:var(--accent);margin-bottom:6px;font-weight:600}
+.idol-card .idol-name{font-size:15px;font-weight:700;color:#fff;margin-bottom:4px}
+.idol-card .idol-desc{font-size:12px;color:var(--text2);line-height:1.6}
+
+.cta-hint{font-size:13px;color:var(--text3);margin-top:16px;padding:12px;border:1px dashed var(--border);border-radius:10px;max-width:300px;margin-left:auto;margin-right:auto}
+
+.thanks{justify-content:center;align-items:center;text-align:center;padding:40px 24px}
+.thanks .big-emoji{font-size:56px;margin-bottom:16px}
+.thanks h2{font-size:20px;font-weight:700;margin-bottom:8px}
+.thanks p{font-size:14px;color:var(--text2);line-height:1.7;max-width:280px;margin:0 auto}
+
+.admin-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(168,85,247,.95);color:#fff;text-align:center;padding:14px;font-size:14px;font-weight:600;cursor:pointer;z-index:200;display:none}
+.admin-bar.show{display:block}
+</style>
+</head>
+<body>
+
+<div id="splash" class="screen splash active">
+  <div class="brand-tag">原点智学 · 2026调研</div>
+  <div class="fun-emoji">🤖</div>
+  <h1 id="titleClick">测测你是哪种<br>AI创造者</h1>
+  <p class="subtitle">8道题 · 1分钟搞定 · 发现你的AI超能力</p>
+
+  <div class="facts-strip">
+    <div class="fs-card"><div class="fs-num">11岁</div><div class="fs-txt">中国最大黑客松最小选手</div></div>
+    <div class="fs-card"><div class="fs-num">6岁学编程</div><div class="fs-txt">高二拿苹果全球大奖</div></div>
+    <div class="fs-card"><div class="fs-num">$3000万</div><div class="fs-txt">17岁做的App年收入</div></div>
+    <div class="fs-card"><div class="fs-num">10岁</div><div class="fs-txt">5款App上架苹果商店</div></div>
+  </div>
+
+  <button class="btn btn-primary" onclick="startSurvey()">开始测试 →</button>
+</div>
+
+<div id="questionScreen" class="screen hidden-right">
+  <div class="progress-wrap show">
+    <div class="progress-info">
+      <span class="back-btn" id="backBtn" onclick="prevQuestion()">&#8249; 上一题</span>
+      <span class="step-text" id="stepText"></span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+  </div>
+  <div class="q-body" id="qBody">
+    <div class="q-label" id="qLabel"></div>
+    <div class="q-sub" id="qSub"></div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="reveal-box" id="revealBox">
+      <div class="answer-tag">正确答案</div>
+      <div class="answer-text" id="revealAnswer"></div>
+      <div class="answer-detail" id="revealDetail"></div>
+    </div>
+    <div class="q-footer">
+      <button class="btn btn-primary" id="nextBtn" disabled onclick="nextQuestion()">下一题</button>
+    </div>
+  </div>
+</div>
+
+<div id="resultScreen" class="screen hidden-down"></div>
+
+<div id="thanksScreen" class="screen hidden-right">
+  <div class="thanks">
+    <div class="big-emoji">🎉</div>
+    <h2>测试完成！</h2>
+    <p>AI时代已经来了<br>你准备好了吗？</p>
+    <p style="margin-top:24px;font-size:12px;color:var(--text3)">原点智学 · 让每个孩子站在更高的出发点</p>
+  </div>
+</div>
+
+<div class="admin-bar" id="adminBar" onclick="exportCSV()">导出全部本地数据 (CSV)</div>
+
+<script>
+const LEANCLOUD_APP_ID='';
+const LEANCLOUD_APP_KEY='';
+const LEANCLOUD_API='https://please-replace.api.lncldglobal.com';
+
+const questions=[
+  {
+    id:'q1',type:'single',
+    label:'你现在几年级？',sub:'',
+    opts:['小学4-5年级','小学6年级','初一','初二','初三','高中']
+  },
+  {
+    id:'q2',type:'single',
+    label:'你听说过或用过AI工具吗？',sub:'比如豆包、Kimi、ChatGPT、通义千问等',
+    opts:['经常用，已经很熟了','用过几次，觉得挺有意思','听说过但没怎么用','不太了解AI是什么']
+  },
+  {
+    id:'q3',type:'quiz',
+    label:'你猜，华为AI大赛里拿一等奖的小学生团队，做出了什么真实可用的产品？',
+    sub:'一共有14支小学队伍拿了一等奖，和你差不多大',
+    opts:['一个AI聊天助手','一个能自动清理海洋垃圾的AI机器人','一个AI翻译软件','一个AI背单词App'],
+    correctIdx:1,
+    reveal:{answer:'AI海洋垃圾清理机器人！',detail:'小学生团队做出了"海洋守护者"——能自动识别和捡拾海洋垃圾的AI设备，不是PPT，是真产品。还有团队做了给盲人用的智能导盲杖。和你一样大的小学生做的。'}
+  },
+  {
+    id:'q4',type:'single',
+    label:'如果AI能帮你做一件事，你最想让它帮你做什么？',sub:'',
+    opts:[
+      '帮我写作业/解题（但我想看过程不是直接抄）',
+      '帮我做一个自己的游戏/App/网站',
+      '帮我画画/做设计/写故事',
+      '帮我制定学习计划，学得更快',
+      '帮我做一个很酷的项目，展示给同学看'
+    ]
+  },
+  {
+    id:'q5',type:'quiz',
+    label:'中国最大的黑客松比赛，最小的参赛选手几岁？',
+    sub:'这个比赛有800多个选手参加，来自182个国家，奖金超100万',
+    opts:['16岁','14岁','11岁','8岁'],
+    correctIdx:2,
+    reveal:{answer:'11岁！和五六年级一样大',detail:'更厉害的是——整个比赛是两个杭州高中生自己组织的，他们自己找赞助找场地，募集了100多万。你的同龄人已经在跟全世界的选手同台比赛了。'}
+  },
+  {
+    id:'q6',type:'multi',
+    label:'你觉得学校里教的东西，哪些让你觉得"没意思"？',sub:'可以选多个',
+    opts:['背太多东西，记不住也不知道有什么用','题做了很多遍，还是同样的套路','想学的东西学校不教（比如编程、设计、做视频）','上课时间太长，效率低','其实还好，没什么特别不满意的']
+  },
+  {
+    id:'q7',type:'quiz',
+    label:'苏州一个男孩几岁开始学编程，高二就拿了苹果全球开发者大赛的奖？',
+    sub:'他做的App已经上架苹果商店了',
+    opts:['10岁','8岁','6岁','12岁'],
+    correctIdx:2,
+    reveal:{answer:'6岁！',detail:'苏州男孩马文韬6岁学编程，高二拿下Apple全球大奖，做的App已经上架苹果商店。2025年还有一位上海同学因为做了帮助听障人士的App，被苹果邀请去总部参观。'}
+  },
+  {
+    id:'q8',type:'single',
+    label:'如果有一个3天的AI创造营，让你和同学组队用AI做一个自己的产品，最后上台路演，你想参加吗？',
+    sub:'比如设计一个AI书包/AI台灯的方案',
+    opts:['超想去！听起来很酷','有点兴趣，但想先了解更多','不太确定，得看和谁一起','不太感兴趣']
+  }
+];
+
+const creatorTypes=[
+  {emoji:'🧠',name:'效率大师型',
+    desc:'你是一个追求高效的人，AI可以帮你用更少时间学得更好！',
+    detail:'很多学霸的秘诀不是刷更多题，而是用AI帮自己整理知识点、分析错题规律，把时间花在刀刃上。',
+    highlight:'用AI学习，不是偷懒，是聪明。',
+    idol:{name:'刘恒熙 · 宁波镇海中学',desc:'在IOI国际信息学奥赛中以591分击败OpenAI的AI系统（533分），拿下全球冠军。高效学习+深度思考，才是AI时代的核心竞争力。'}},
+  {emoji:'💻',name:'技术创造者型',
+    desc:'你天生适合用AI搞开发！',
+    detail:'从做一个小游戏开始，到开发App、建网站——AI让"会写代码"这件事门槛大幅降低，你的想法才是最值钱的。',
+    highlight:'下一个少年极客，也许就是你。',
+    idol:{name:'马文韬 · 苏州 · 6岁开始编程',desc:'高二获Apple Swift学生挑战赛全球大奖，已在App Store上架多款应用。10岁的澳洲男孩Yuma也做到了——你完全可以。'}},
+  {emoji:'🎨',name:'艺术创想家型',
+    desc:'AI+创意=无限可能，你可以用AI把脑海里的画面变成现实！',
+    detail:'用AI生成插画、设计海报、创作小说——当技术遇上想象力，没有什么做不到的。',
+    highlight:'你的想象力，就是你的超能力。',
+    idol:{name:'Samaira Mehta · 8岁创业',desc:'8岁做出被1900所学校采用的编程桌游CoderBunnyz，后来还在UCLA用AI做癌症诊断工具并发表了Nature论文。创造力没有年龄限制。'}},
+  {emoji:'📊',name:'战略规划师型',
+    desc:'你有很强的目标感，AI最适合帮这类人做超级学霸！',
+    detail:'让AI帮你分析学习数据、制定每周计划、追踪进度——就像给自己配了一个24小时在线的学习教练。',
+    highlight:'有规划的人，走得又快又稳。',
+    idol:{name:'Zach Yadegari · 17岁 · 年入3000万美元',desc:'16岁卖掉第一个网站赚了10万美元，17岁做出Cal AI年收入3000万美元。目标清晰+快速行动=指数级增长。'}},
+  {emoji:'🚀',name:'舞台表现者型',
+    desc:'你天生适合站在聚光灯下！',
+    detail:'用AI做出让所有人惊叹的作品，然后站上舞台讲给大家听——这种能力在未来比考试分数更有价值。',
+    highlight:'舞台属于敢上台的人。',
+    idol:{name:'AdventureX · 11岁最小参赛者',desc:'中国最大黑客松，由两个高中生组织，最小参赛者11岁就敢上台展示自己的AI作品。这个活动本身就是两个高中生的"作品"。'}}
+];
+
+let currentQ=0,answers={},quizRevealed={};
+let allRecords=JSON.parse(localStorage.getItem('ss_records_v2')||'[]');
+let titleClicks=0,titleTimer=null;
+
+document.getElementById('titleClick').addEventListener('click',()=>{titleClicks++;clearTimeout(titleTimer);titleTimer=setTimeout(()=>titleClicks=0,2000);if(titleClicks>=5){titleClicks=0;document.getElementById('adminBar').classList.toggle('show')}});
+
+function showScreen(showId,hideId,dir){
+  const show=document.getElementById(showId),hide=document.getElementById(hideId);
+  if(hide){hide.classList.remove('active');hide.classList.add(dir==='left'?'hidden-left':dir==='right'?'hidden-right':'hidden-down')}
+  show.classList.remove('hidden-left','hidden-right','hidden-down');show.classList.add('active');
+}
+function startSurvey(){showScreen('questionScreen','splash','left');renderQuestion()}
+
+function renderQuestion(){
+  const q=questions[currentQ];
+  document.getElementById('qLabel').textContent=q.label;
+  document.getElementById('qSub').textContent=q.sub||'';
+  document.getElementById('stepText').textContent=`${currentQ+1} / ${questions.length}`;
+  document.getElementById('progressFill').style.width=`${((currentQ+1)/questions.length)*100}%`;
+  document.getElementById('backBtn').style.visibility=currentQ===0?'hidden':'visible';
+  document.getElementById('nextBtn').textContent=currentQ===questions.length-1?'查看我的AI类型':'下一题';
+
+  const wrap=document.getElementById('optionsWrap');wrap.innerHTML='';
+  const isMulti=q.type==='multi';
+  q.opts.forEach((opt,i)=>{
+    const div=document.createElement('div');
+    div.className='opt'+(isMulti?' multi':'');
+    const prev=answers[q.id];
+    if(isMulti&&Array.isArray(prev)&&prev.includes(i))div.classList.add('selected');
+    else if(!isMulti&&prev===i)div.classList.add('selected');
+    if(q.type==='quiz'&&quizRevealed[q.id]){
+      if(i===q.correctIdx)div.style.borderColor='var(--success)';
+      else if(prev===i&&i!==q.correctIdx)div.style.borderColor='var(--danger)';
+      div.style.pointerEvents='none';
+    }
+    div.innerHTML=`<span class="check">&#10003;</span><span>${opt}</span>`;
+    div.addEventListener('click',()=>selectOpt(q,i,div));
+    wrap.appendChild(div);
+  });
+
+  const rb=document.getElementById('revealBox');
+  if(q.type==='quiz'&&quizRevealed[q.id]){
+    document.getElementById('revealAnswer').textContent=q.reveal.answer;
+    document.getElementById('revealDetail').textContent=q.reveal.detail;
+    rb.classList.add('show');
+  } else rb.classList.remove('show');
+  updateNextBtn();
+}
+
+function selectOpt(q,idx,el){
+  if(q.type==='multi'){
+    if(!Array.isArray(answers[q.id]))answers[q.id]=[];
+    const arr=answers[q.id],pos=arr.indexOf(idx);
+    if(pos>=0){arr.splice(pos,1);el.classList.remove('selected')}
+    else{arr.push(idx);el.classList.add('selected')}
+  } else {
+    answers[q.id]=idx;
+    document.querySelectorAll('#optionsWrap .opt').forEach(o=>o.classList.remove('selected'));
+    el.classList.add('selected');
+    if(q.type==='quiz'&&!quizRevealed[q.id]){quizRevealed[q.id]=true;setTimeout(()=>renderQuestion(),200)}
+  }
+  updateNextBtn();
+}
+
+function updateNextBtn(){const q=questions[currentQ],a=answers[q.id];document.getElementById('nextBtn').disabled=q.type==='multi'?!(Array.isArray(a)&&a.length>0):a===undefined}
+function nextQuestion(){if(currentQ<questions.length-1){currentQ++;renderQuestion();document.getElementById('qBody').scrollTop=0}else showResult()}
+function prevQuestion(){if(currentQ>0){currentQ--;renderQuestion();document.getElementById('qBody').scrollTop=0}}
+
+function calcQuizScore(){
+  let c=0,t=0;
+  questions.forEach(q=>{if(q.type==='quiz'){t++;if(answers[q.id]===q.correctIdx)c++}});
+  return{correct:c,total:t};
+}
+
+function showResult(){
+  const typeIdx=answers.q4||0;
+  const t=creatorTypes[typeIdx];
+  const qs=calcQuizScore();
+
+  document.getElementById('resultScreen').innerHTML=`<div class="result">
+    <div class="result-emoji">${t.emoji}</div>
+    <div class="result-type">${t.name}</div>
+    <div class="result-desc">${t.desc}</div>
+
+    <div class="quiz-summary">
+      <div class="qs-label">AI知识挑战</div>
+      <div class="qs-score">${qs.correct} / ${qs.total} 题答对</div>
+      <div class="qs-comment">${qs.correct===3?'满分！你是AI百事通！':qs.correct===2?'不错！你对AI世界挺了解的':'这些同龄人的故事是不是很震撼？'}</div>
+    </div>
+
+    <div class="result-card">
+      <h3>关于你的类型</h3>
+      <p>${t.detail}</p>
+      <span class="highlight">${t.highlight}</span>
+    </div>
+
+    <div class="idol-card">
+      <div class="idol-header">和你同类型的少年榜样</div>
+      <div class="idol-name">${t.idol.name}</div>
+      <div class="idol-desc">${t.idol.desc}</div>
+    </div>
+
+    <div class="cta-hint">想知道怎么做到？<br>扫描旁边海报了解更多 👀</div>
+    <div style="margin-top:20px"><button class="btn btn-primary" onclick="goThanks()">完成</button></div>
+  </div>`;
+
+  showScreen('resultScreen','questionScreen','left');
+  document.querySelector('.progress-wrap').classList.remove('show');
+  saveRecord(t.name);
+}
+
+function goThanks(){showScreen('thanksScreen','resultScreen','left')}
+
+function buildRecord(typeName){
+  const qs=calcQuizScore(),rec={submitted_at:new Date().toISOString(),creator_type:typeName,quiz_correct:qs.correct,quiz_total:qs.total};
+  questions.forEach(q=>{
+    if(q.type==='multi')rec[q.id]=(answers[q.id]||[]).map(i=>q.opts[i]).join('|');
+    else rec[q.id]=q.opts[answers[q.id]]||'';
+  });
+  return rec;
+}
+function saveRecord(typeName){
+  const rec=buildRecord(typeName);allRecords.push(rec);
+  try{localStorage.setItem('ss_records_v2',JSON.stringify(allRecords))}catch(e){}
+  if(LEANCLOUD_APP_ID)fetch(LEANCLOUD_API+'/1.1/classes/StudentSurvey',{method:'POST',headers:{'Content-Type':'application/json','X-LC-Id':LEANCLOUD_APP_ID,'X-LC-Key':LEANCLOUD_APP_KEY},body:JSON.stringify(rec)}).then(r=>r.json()).then(d=>console.log('[云端] OK',d)).catch(e=>console.warn('[云端] fail',e));
+  console.log('[原点智学] 学生问卷:',JSON.stringify(rec,null,2));
+}
+function exportCSV(){
+  if(!allRecords.length){alert('暂无数据');return}
+  const h=Object.keys(allRecords[0]),rows=[h.join(',')];
+  allRecords.forEach(r=>{rows.push(h.map(k=>`"${String(r[k]||'').replace(/"/g,'""')}"`).join(','))});
+  const b=new Blob(['\uFEFF'+rows.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`学生问卷_${new Date().toLocaleDateString('zh-CN').replace(/\//g,'-')}.csv`;a.click();
+}
+</script>
+</body>
+</html>

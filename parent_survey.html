@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI时代家庭教育认知调研 - 原点智学</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0e1a;--card:#131829;--border:#1e2540;
+  --accent:#4f6ef7;--accent2:#7c5bf5;--accent-glow:rgba(79,110,247,.25);
+  --text:#e8eaf0;--text2:#8b90a5;--text3:#5a5f78;
+  --success:#22c55e;--warn:#f59e0b;--danger:#ef4444;
+  --radius:14px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,'Noto Sans SC','PingFang SC','Helvetica Neue',sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow:hidden}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;transition:transform .4s cubic-bezier(.4,0,.2,1),opacity .4s;will-change:transform,opacity}
+.screen.hidden-left{transform:translateX(-100%);opacity:0;pointer-events:none}
+.screen.hidden-right{transform:translateX(100%);opacity:0;pointer-events:none}
+.screen.hidden-up{transform:translateY(-30px);opacity:0;pointer-events:none}
+.screen.hidden-down{transform:translateY(100%);opacity:0;pointer-events:none}
+.screen.active{transform:none;opacity:1;pointer-events:auto}
+
+/* Progress */
+.progress-wrap{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--bg);padding:12px 20px 8px;display:none}
+.progress-wrap.show{display:block}
+.progress-bar-bg{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width .4s}
+.progress-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.progress-info .back-btn{color:var(--text2);font-size:14px;cursor:pointer;padding:4px 0;display:flex;align-items:center;gap:4px}
+.progress-info .back-btn:active{opacity:.6}
+.progress-info .step-text{color:var(--text3);font-size:12px}
+
+/* Splash */
+.splash{justify-content:center;align-items:center;padding:32px 24px;text-align:center;overflow-y:auto}
+.brand-tag{display:inline-block;font-size:11px;color:var(--accent);border:1px solid rgba(79,110,247,.3);border-radius:20px;padding:4px 14px;margin-bottom:20px;letter-spacing:1px}
+.splash h1{font-size:22px;font-weight:700;line-height:1.4;margin-bottom:8px;background:linear-gradient(135deg,#fff,#94a3ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.splash .subtitle{color:var(--text2);font-size:13px;margin-bottom:24px;line-height:1.6}
+
+/* Data carousel */
+.carousel{width:100%;max-width:340px;margin:0 auto 24px;position:relative;overflow:hidden;border-radius:var(--radius)}
+.carousel-track{display:flex;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.carousel-card{min-width:100%;padding:18px;background:linear-gradient(135deg,rgba(79,110,247,.1),rgba(124,91,245,.08));border:1px solid rgba(79,110,247,.15);border-radius:var(--radius)}
+.carousel-card .num{font-size:28px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.2}
+.carousel-card .desc{font-size:12px;color:var(--text2);margin-top:4px;line-height:1.5}
+.carousel-card .src{font-size:10px;color:var(--text3);margin-top:6px}
+.carousel-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.carousel-dots span{width:6px;height:6px;border-radius:50%;background:var(--text3);transition:all .3s}
+.carousel-dots span.active{background:var(--accent);width:18px;border-radius:3px}
+
+.btn{display:block;width:100%;max-width:320px;margin:0 auto;padding:15px;border:none;border-radius:var(--radius);font-size:16px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 20px var(--accent-glow)}
+.btn-primary:disabled{opacity:.35;pointer-events:none}
+.btn-ghost{background:transparent;color:var(--text2);font-size:14px;padding:12px;margin-top:8px}
+
+/* Question screens */
+.q-body{flex:1;display:flex;flex-direction:column;padding:68px 20px 24px;overflow-y:auto}
+.q-label{font-size:17px;font-weight:600;margin-bottom:4px;line-height:1.5}
+.q-sub{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.5}
+.options{display:flex;flex-direction:column;gap:9px;flex:1}
+.opt{position:relative;padding:14px 16px;background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);font-size:14px;color:var(--text);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:10px}
+.opt:active{transform:scale(.98)}
+.opt .check{width:20px;height:20px;border-radius:50%;border:2px solid var(--text3);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:11px;color:transparent}
+.opt.multi .check{border-radius:5px}
+.opt.selected{border-color:var(--accent);background:rgba(79,110,247,.08)}
+.opt.selected .check{border-color:var(--accent);background:var(--accent);color:#fff}
+.q-footer{padding:14px 0 env(safe-area-inset-bottom,12px)}
+
+/* Reveal answer */
+.reveal-box{margin:16px 0;padding:16px;border-radius:var(--radius);background:linear-gradient(135deg,rgba(79,110,247,.12),rgba(124,91,245,.08));border:1px solid rgba(79,110,247,.2);display:none}
+.reveal-box.show{display:block;animation:fadeIn .4s}
+.reveal-box .answer-tag{font-size:11px;color:var(--accent);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px}
+.reveal-box .answer-text{font-size:15px;font-weight:700;color:#fff;margin-bottom:6px}
+.reveal-box .answer-detail{font-size:12px;color:var(--text2);line-height:1.6}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Result */
+.result{padding:24px 20px;overflow-y:auto;flex:1}
+.result-header{text-align:center;padding:16px 0}
+.result-icon{font-size:48px;margin-bottom:8px}
+.result-type{font-size:22px;font-weight:700;margin-bottom:6px}
+.result-score{font-size:28px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.result-desc{font-size:14px;color:var(--text2);line-height:1.7;max-width:320px;margin:0 auto}
+.section-title{font-size:14px;font-weight:600;color:var(--text2);margin:24px 0 12px;display:flex;align-items:center;gap:8px}
+.section-title::before{content:'';flex:0 0 3px;height:14px;background:linear-gradient(var(--accent),var(--accent2));border-radius:2px}
+.advices{display:flex;flex-direction:column;gap:10px}
+.advice-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.advice-card .idx{display:inline-block;width:22px;height:22px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-radius:50%;text-align:center;line-height:22px;font-size:11px;font-weight:700;margin-right:8px}
+.advice-card p{display:inline;font-size:13px;line-height:1.7;color:var(--text)}
+
+/* Quiz score */
+.quiz-summary{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-top:20px;text-align:center}
+.quiz-summary .qs-label{font-size:12px;color:var(--text2);margin-bottom:4px}
+.quiz-summary .qs-score{font-size:20px;font-weight:700;color:var(--accent)}
+.quiz-summary .qs-comment{font-size:12px;color:var(--text3);margin-top:4px}
+
+/* Dim bars */
+.dims{margin-top:20px}
+.dim-row{margin-bottom:12px}
+.dim-row .dim-label{font-size:12px;color:var(--text2);margin-bottom:5px;display:flex;justify-content:space-between}
+.dim-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.dim-bar-fill{height:100%;border-radius:4px;transition:width 1s .3s}
+.dim-bar-fill.cog{background:linear-gradient(90deg,#4f6ef7,#7c5bf5)}
+.dim-bar-fill.prac{background:linear-gradient(90deg,#22c55e,#06b6d4)}
+
+/* Fact cards in result */
+.fact-scroll{display:flex;gap:10px;overflow-x:auto;padding:4px 0 12px;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory}
+.fact-scroll::-webkit-scrollbar{display:none}
+.fact-card{min-width:220px;scroll-snap-align:start;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+.fact-card .fc-num{font-size:22px;font-weight:800;color:var(--accent)}
+.fact-card .fc-text{font-size:11px;color:var(--text2);margin-top:4px;line-height:1.5}
+
+/* Phone */
+.phone-section{margin-top:24px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center}
+.phone-section h3{font-size:15px;font-weight:600;margin-bottom:4px}
+.phone-section .ps-sub{font-size:12px;color:var(--text2);margin-bottom:14px}
+.phone-row{display:flex;gap:10px}
+.phone-input{flex:1;padding:13px 16px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-size:16px;outline:none;transition:border .2s}
+.phone-input:focus{border-color:var(--accent)}
+.phone-submit{padding:13px 18px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.phone-submit:active{opacity:.8}
+.phone-done{color:var(--success);font-size:14px;padding:14px 0}
+.skip-link{color:var(--text3);font-size:13px;margin-top:10px;cursor:pointer;text-decoration:underline}
+
+/* Thanks */
+.thanks{justify-content:center;align-items:center;text-align:center;padding:40px 24px}
+.thanks .big-check{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--success),#06b6d4);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 20px}
+.thanks h2{font-size:20px;font-weight:700;margin-bottom:8px}
+.thanks p{font-size:14px;color:var(--text2);line-height:1.7;max-width:280px;margin:0 auto}
+
+.admin-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(245,158,11,.95);color:#000;text-align:center;padding:14px;font-size:14px;font-weight:600;cursor:pointer;z-index:200;display:none}
+.admin-bar.show{display:block}
+</style>
+</head>
+<body>
+
+<!-- Splash -->
+<div id="splash" class="screen splash active">
+  <div class="brand-tag">原点智学 · 2026调研</div>
+  <h1 id="titleClick">AI时代家庭教育<br>认知调研</h1>
+  <p class="subtitle">2分钟完成 · 即刻获得您孩子的AI学习准备度诊断</p>
+
+  <div class="carousel" id="carousel">
+    <div class="carousel-track" id="carouselTrack">
+      <div class="carousel-card">
+        <div class="num">14.2万</div>
+        <div class="desc">青少年参加2025全国青少年AI创新挑战赛</div>
+        <div class="src">教育部白名单赛事</div>
+      </div>
+      <div class="carousel-card">
+        <div class="num">6岁开始编程</div>
+        <div class="desc">苏州男孩马文韬，高二拿下苹果全球Swift学生挑战赛大奖</div>
+        <div class="src">Apple WWDC 2024</div>
+      </div>
+      <div class="carousel-card">
+        <div class="num">3名高中生</div>
+        <div class="desc">在IOI国际信息学奥赛中击败OpenAI最强AI系统，拿下金牌</div>
+        <div class="src">IOI 2025 · 中国队</div>
+      </div>
+      <div class="carousel-card">
+        <div class="num">11岁</div>
+        <div class="desc">中国最大黑客松AdventureX最小参赛者，800+选手来自182国</div>
+        <div class="src">AdventureX 2024 · 杭州</div>
+      </div>
+      <div class="carousel-card">
+        <div class="num">$3000万/年</div>
+        <div class="desc">17岁美国男孩在卧室做了一个AI热量计算App，年收入3000万美元</div>
+        <div class="src">Cal AI · 2024</div>
+      </div>
+    </div>
+    <div class="carousel-dots" id="carouselDots">
+      <span class="active"></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="startSurvey()">开始调研</button>
+</div>
+
+<!-- Question -->
+<div id="questionScreen" class="screen hidden-right">
+  <div class="progress-wrap show">
+    <div class="progress-info">
+      <span class="back-btn" id="backBtn" onclick="prevQuestion()">&#8249; 上一题</span>
+      <span class="step-text" id="stepText"></span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+  </div>
+  <div class="q-body" id="qBody">
+    <div class="q-label" id="qLabel"></div>
+    <div class="q-sub" id="qSub"></div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="reveal-box" id="revealBox">
+      <div class="answer-tag">正确答案</div>
+      <div class="answer-text" id="revealAnswer"></div>
+      <div class="answer-detail" id="revealDetail"></div>
+    </div>
+    <div class="q-footer">
+      <button class="btn btn-primary" id="nextBtn" disabled onclick="nextQuestion()">下一题</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result -->
+<div id="resultScreen" class="screen hidden-down">
+  <div class="result" id="resultContent"></div>
+</div>
+
+<!-- Thanks -->
+<div id="thanksScreen" class="screen hidden-right">
+  <div class="thanks">
+    <div class="big-check">&#10003;</div>
+    <h2>感谢您的参与！</h2>
+    <p>您的反馈对我们非常重要。<br>祝您和孩子一起拥抱AI时代！</p>
+    <p style="margin-top:24px;font-size:12px;color:var(--text3)">原点智学 · 让每个孩子站在更高的出发点</p>
+  </div>
+</div>
+
+<div class="admin-bar" id="adminBar" onclick="exportCSV()">导出全部本地数据 (CSV)</div>
+
+<script>
+// ========== CONFIG ==========
+const LEANCLOUD_APP_ID = '';
+const LEANCLOUD_APP_KEY = '';
+const LEANCLOUD_API = 'https://please-replace.api.lncldglobal.com';
+
+// ========== QUESTIONS ==========
+// type: 'single','multi','quiz'
+// quiz: has correctIdx, reveal{answer,detail}
+const questions = [
+  {
+    id:'q1',type:'single',
+    label:'您的孩子目前在读几年级？',sub:'',
+    opts:['小学1-3年级','小学4-6年级','初中','高中']
+  },
+  {
+    id:'q2',type:'single',
+    label:'您对"AI+教育"这个话题的了解程度如何？',sub:'',
+    opts:['经常关注，已经在实践','有所了解，但不知道怎么开始','听过但不太懂','完全没接触过']
+  },
+  {
+    id:'q3',type:'quiz',
+    label:'您猜，2025年全国青少年AI创新挑战赛有多少中小学生报名参赛？',
+    sub:'这是教育部白名单赛事，覆盖小学到高中',
+    opts:['1.2万人','5.8万人','14.2万人','28万人'],
+    correctIdx:2,
+    reveal:{answer:'14.2万人',detail:'14.2万名中小学生参加了这项国家级AI赛事。也就是说，可能您孩子的同学里，已经有人在备赛了。'}
+  },
+  {
+    id:'q4',type:'single',
+    label:'您的孩子目前使用AI工具的情况？',sub:'如豆包、Kimi、通义千问等',
+    opts:['经常使用，已有一定基础','偶尔用过，但不深入','没用过，但孩子感兴趣','没用过，也不太了解']
+  },
+  {
+    id:'q5',type:'quiz',
+    label:'华为少年开发者AI大赛中，获得一等奖的小学生团队有多少支？',
+    sub:'这些小学生做出了真实可用的AI产品',
+    opts:['3支','7支','14支','21支'],
+    correctIdx:2,
+    reveal:{answer:'14支小学队伍',detail:'14支小学生团队获一等奖。他们做出了AI海洋垃圾清理机器人、视障人士智能导盲杖等真实产品——不是玩具，是能解决真问题的东西。这些孩子可能和您家孩子一样大。'}
+  },
+  {
+    id:'q6',type:'multi',
+    label:'关于AI时代的教育，您最担心的是什么？',sub:'可多选',
+    opts:['孩子未来被AI取代，缺乏竞争力','不知道该培养什么能力','怕孩子沉迷AI、用AI偷懒抄作业','学校教的东西跟不上时代变化','不确定市面上AI课程是否靠谱']
+  },
+  {
+    id:'q7',type:'quiz',
+    label:'中国最大的黑客松比赛AdventureX，最小的参赛选手几岁？',
+    sub:'这个比赛有800多名选手参加，来自182个国家，奖金超过100万元',
+    opts:['16岁','14岁','11岁','8岁'],
+    correctIdx:2,
+    reveal:{answer:'11岁',detail:'最小选手只有11岁，和五六年级的孩子一样大。更让人意外的是，这整个比赛是两名杭州高中生自己组织的——他们募集了100多万元，办出了全中国最大的黑客松。'}
+  },
+  {
+    id:'q8',type:'single',
+    label:'您最希望孩子具备哪项AI时代的核心能力？',sub:'',
+    opts:['用AI提升学习效率、提高成绩','培养批判性思维和独立判断力','学会用AI创造作品（写作、设计、编程等）','综合能力——学得快、想得深、做得出']
+  },
+  {
+    id:'q9',type:'quiz',
+    label:'苏州一位男孩从几岁开始学编程，高二就拿下了苹果全球开发者大奖？',
+    sub:'他现在已经在苹果App Store上架了多款应用',
+    opts:['10岁','8岁','6岁','4岁'],
+    correctIdx:2,
+    reveal:{answer:'6岁',detail:'苏州男孩马文韬，6岁开始编程，高二获Apple Swift学生挑战赛全球大奖。同年还有3位中国高中生在这项全球赛事中获奖。起步早的孩子，高中就已经站在国际舞台上了。'}
+  },
+  {
+    id:'q10',type:'single',
+    label:'您的孩子每天花在课外补习/辅导上的时间大约是？',sub:'',
+    opts:['基本不补习','1小时以内','1-2小时','2小时以上']
+  },
+  {
+    id:'q11',type:'quiz',
+    label:'2025年IOI国际信息学奥赛，宁波一名高二学生的成绩比OpenAI的最强AI高出多少分？',
+    sub:'这件事震动了整个AI行业',
+    opts:['高出12分','高出58分','高出103分','低于AI'],
+    correctIdx:1,
+    reveal:{answer:'高出58分',detail:'宁波镇海中学刘恒熙591分夺得全球冠军，OpenAI最强AI系统仅得533分排第6。中国队4名高中生全部金牌。会用AI的人，能超越AI本身。'}
+  },
+  {
+    id:'q12',type:'single',
+    label:'五一假期，您是否考虑让孩子参加有价值的学习体验活动？',sub:'',
+    opts:['正在找，希望有好的推荐','有兴趣，但要看具体内容和安排','已有安排','暂时没有计划']
+  }
+];
+
+// ========== SCORING ==========
+function calcScore(a){
+  let s=0;
+  // q2 AI awareness
+  s += [30,20,10,5][a.q2]||0;
+  // q4 AI usage
+  s += [30,20,15,5][a.q4]||0;
+  // q8 desired ability
+  s += [15,20,22,25][a.q8]||0;
+  // q6 concerns count
+  const cnt=(a.q6||[]).length;
+  s += cnt>=3?15:cnt===2?10:cnt>=1?5:0;
+  return Math.min(s,100);
+}
+
+// Quiz scoring
+function calcQuizScore(a){
+  let correct=0, total=0;
+  questions.forEach(q=>{
+    if(q.type==='quiz'){
+      total++;
+      if(a[q.id]===q.correctIdx) correct++;
+    }
+  });
+  return {correct,total};
+}
+
+const resultTypes = {
+  pioneer:{
+    icon:'🚀',name:'先行者型家长',
+    desc:'您对AI教育已有较深的理解和实践，是走在前面的家长。孩子在您的引导下已经具备了一定的AI素养基础。',
+    advices:[
+      '让孩子从"使用AI"升级到"用AI创造"——马文韬6岁学编程，高二拿Apple全球大奖；华为少年开发者大赛14支小学队获一等奖。赛事是最好的练兵场',
+      '关注AI时代的批判性思维培养——IOI 2025上中国高中生击败了OpenAI的AI系统，证明人类的创造性思维才是核心竞争力',
+      '适合参加有实操产出的AI创造营，让孩子在真实项目中锻炼综合能力，像黑客松那样带着作品上台路演'
+    ]
+  },
+  aware:{
+    icon:'🌱',name:'觉醒型家长',
+    desc:'您已经意识到AI教育的重要性，但还在寻找合适的切入方式。好消息是：现在开始正是最佳时机。',
+    advices:[
+      '让孩子先动手试一试——用豆包或Kimi完成一个简单的学习任务（比如让AI帮忙整理错题），从"用起来"开始',
+      '2026年教育部新批首届全国青少年AI大赛，4-5月初赛正在报名，含大模型应用赛道，小学生即可参赛——这是国家级信号',
+      '可以从一次短期体验活动开始，观察孩子的真实反应。就像那个17岁做出3000万美元App的男孩，第一步也只是试着做了个小网站'
+    ]
+  },
+  explorer:{
+    icon:'💡',name:'探索型家长',
+    desc:'您对AI教育还在初步了解阶段，但您愿意来填这份问卷，说明您已经迈出了最重要的第一步。',
+    advices:[
+      '4200万孩子已经在Scratch上学编程，14.2万青少年参加了全国AI创新挑战赛——但不必焦虑，找到适合孩子的节奏最重要',
+      '可以先让孩子试试对AI说一句话，看看AI怎么回答，从好奇心开始。8岁女孩Samaira就是从好奇心出发，做出了被1900所学校采用的编程桌游',
+      '关注孩子的思维能力和表达能力，这比学会某个AI工具更重要。AI时代最稀缺的是"会提问的人"'
+    ]
+  }
+};
+
+// ========== STATE ==========
+let currentQ=0, answers={}, quizRevealed={};
+let allRecords=JSON.parse(localStorage.getItem('ps_records_v2')||'[]');
+let titleClicks=0, titleTimer=null;
+
+// ========== CAROUSEL ==========
+let carouselIdx=0;
+const totalCards=5;
+let autoSlide;
+function slideCarousel(i){carouselIdx=i;document.getElementById('carouselTrack').style.transform=`translateX(-${i*100}%)`;document.querySelectorAll('#carouselDots span').forEach((d,j)=>d.classList.toggle('active',j===i))}
+function startAutoSlide(){autoSlide=setInterval(()=>slideCarousel((carouselIdx+1)%totalCards),3500)}
+(function(){let sx;const el=document.getElementById('carousel');el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;clearInterval(autoSlide)},{passive:true});el.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40){if(dx<0&&carouselIdx<totalCards-1)slideCarousel(carouselIdx+1);else if(dx>0&&carouselIdx>0)slideCarousel(carouselIdx-1)}startAutoSlide()},{passive:true})})();
+startAutoSlide();
+
+// ========== ADMIN ==========
+document.getElementById('titleClick').addEventListener('click',()=>{titleClicks++;clearTimeout(titleTimer);titleTimer=setTimeout(()=>titleClicks=0,2000);if(titleClicks>=5){titleClicks=0;document.getElementById('adminBar').classList.toggle('show')}});
+
+// ========== NAV ==========
+function showScreen(showId,hideId,dir){
+  const show=document.getElementById(showId),hide=document.getElementById(hideId);
+  if(hide){hide.classList.remove('active');hide.classList.add(dir==='left'?'hidden-left':dir==='right'?'hidden-right':dir==='up'?'hidden-up':'hidden-down')}
+  show.classList.remove('hidden-left','hidden-right','hidden-up','hidden-down');show.classList.add('active');
+}
+function startSurvey(){clearInterval(autoSlide);showScreen('questionScreen','splash','left');renderQuestion()}
+
+// ========== RENDER ==========
+function renderQuestion(){
+  const q=questions[currentQ];
+  document.getElementById('qLabel').textContent=q.label;
+  document.getElementById('qSub').textContent=q.sub||'';
+  document.getElementById('stepText').textContent=`${currentQ+1} / ${questions.length}`;
+  document.getElementById('progressFill').style.width=`${((currentQ+1)/questions.length)*100}%`;
+  document.getElementById('backBtn').style.visibility=currentQ===0?'hidden':'visible';
+  const isLast=currentQ===questions.length-1;
+  document.getElementById('nextBtn').textContent=isLast?'查看诊断结果':'下一题';
+
+  const wrap=document.getElementById('optionsWrap');
+  wrap.innerHTML='';
+  const isMulti=q.type==='multi';
+
+  q.opts.forEach((opt,i)=>{
+    const div=document.createElement('div');
+    div.className='opt'+(isMulti?' multi':'');
+    const prev=answers[q.id];
+    if(isMulti&&Array.isArray(prev)&&prev.includes(i))div.classList.add('selected');
+    else if(!isMulti&&prev===i)div.classList.add('selected');
+
+    // For quiz, if already revealed, show correct/wrong styling
+    if(q.type==='quiz'&&quizRevealed[q.id]){
+      if(i===q.correctIdx)div.style.borderColor='var(--success)';
+      else if(prev===i&&i!==q.correctIdx)div.style.borderColor='var(--danger)';
+      div.style.pointerEvents='none';
+    }
+
+    div.innerHTML=`<span class="check">&#10003;</span><span>${opt}</span>`;
+    div.addEventListener('click',()=>selectOpt(q,i,div));
+    wrap.appendChild(div);
+  });
+
+  // Reveal box
+  const rb=document.getElementById('revealBox');
+  if(q.type==='quiz'&&quizRevealed[q.id]){
+    document.getElementById('revealAnswer').textContent=q.reveal.answer;
+    document.getElementById('revealDetail').textContent=q.reveal.detail;
+    rb.classList.add('show');
+  } else {
+    rb.classList.remove('show');
+  }
+  updateNextBtn();
+}
+
+function selectOpt(q,idx,el){
+  if(q.type==='multi'){
+    if(!Array.isArray(answers[q.id]))answers[q.id]=[];
+    const arr=answers[q.id],pos=arr.indexOf(idx);
+    if(pos>=0){arr.splice(pos,1);el.classList.remove('selected')}
+    else{arr.push(idx);el.classList.add('selected')}
+  } else {
+    answers[q.id]=idx;
+    document.querySelectorAll('#optionsWrap .opt').forEach(o=>o.classList.remove('selected'));
+    el.classList.add('selected');
+    // For quiz, reveal answer
+    if(q.type==='quiz'&&!quizRevealed[q.id]){
+      quizRevealed[q.id]=true;
+      setTimeout(()=>renderQuestion(),200);
+    }
+  }
+  updateNextBtn();
+}
+
+function updateNextBtn(){
+  const q=questions[currentQ],a=answers[q.id];
+  let valid=q.type==='multi'?(Array.isArray(a)&&a.length>0):a!==undefined;
+  document.getElementById('nextBtn').disabled=!valid;
+}
+
+function nextQuestion(){if(currentQ<questions.length-1){currentQ++;renderQuestion();document.getElementById('qBody').scrollTop=0}else showResult()}
+function prevQuestion(){if(currentQ>0){currentQ--;renderQuestion();document.getElementById('qBody').scrollTop=0}}
+
+// ========== RESULT ==========
+function showResult(){
+  const score=calcScore(answers);
+  const type=score>=75?'pioneer':score>=45?'aware':'explorer';
+  const r=resultTypes[type];
+  const qs=calcQuizScore(answers);
+  const cogPct=Math.round(([30,20,10,5][answers.q2]||0)/30*100);
+  const pracPct=Math.round(([30,20,15,5][answers.q4]||0)/30*100);
+
+  let html=`
+    <div class="result-header">
+      <div class="result-icon">${r.icon}</div>
+      <div class="result-type">${r.name}</div>
+      <div class="result-score">${score}分</div>
+      <div class="result-desc">${r.desc}</div>
+    </div>
+
+    <div class="quiz-summary">
+      <div class="qs-label">AI认知趣味测试</div>
+      <div class="qs-score">${qs.correct} / ${qs.total} 题答对</div>
+      <div class="qs-comment">${qs.correct>=4?'您对AI教育动态非常了解！':qs.correct>=2?'这些真实案例是不是让您有些惊讶？':'AI时代的变化速度超乎想象，对吗？'}</div>
+    </div>
+
+    <div class="section-title">个性化建议</div>
+    <div class="advices">
+      ${r.advices.map((a,i)=>`<div class="advice-card"><span class="idx">${i+1}</span><p>${a}</p></div>`).join('')}
+    </div>
+
+    <div class="section-title">能力维度分析</div>
+    <div class="dims">
+      <div class="dim-row"><div class="dim-label"><span>AI认知维度</span><span>${cogPct}%</span></div><div class="dim-bar"><div class="dim-bar-fill cog" style="width:0%" data-w="${cogPct}%"></div></div></div>
+      <div class="dim-row"><div class="dim-label"><span>AI实践维度</span><span>${pracPct}%</span></div><div class="dim-bar"><div class="dim-bar-fill prac" style="width:0%" data-w="${pracPct}%"></div></div></div>
+    </div>
+
+    <div class="section-title">你知道吗</div>
+    <div class="fact-scroll">
+      <div class="fact-card"><div class="fc-num">11岁</div><div class="fc-text">AdventureX中国最大黑客松最小参赛者年龄</div></div>
+      <div class="fact-card"><div class="fc-num">14支</div><div class="fc-text">小学队伍获华为少年开发者AI大赛一等奖</div></div>
+      <div class="fact-card"><div class="fc-num">$12M</div><div class="fc-text">16岁印度女孩创办AI公司Delv.AI的估值</div></div>
+      <div class="fact-card"><div class="fc-num">10岁</div><div class="fc-text">澳洲男孩Yuma已有5款App上架苹果商店</div></div>
+      <div class="fact-card"><div class="fc-num">8岁</div><div class="fc-text">美国女孩Samaira做出被1900所学校采用的编程桌游</div></div>
+    </div>
+
+    <div class="phone-section" id="phoneSection">
+      <h3>留下您的手机号</h3>
+      <p class="ps-sub">后续有免费的AI学习体验活动，我们第一时间通知您</p>
+      <div class="phone-row" id="phoneRow">
+        <input class="phone-input" id="phoneInput" type="tel" placeholder="请输入手机号" maxlength="11" inputmode="numeric" pattern="[0-9]*">
+        <button class="phone-submit" onclick="submitPhone()">提交</button>
+      </div>
+      <div class="phone-done" id="phoneDone" style="display:none">✓ 已收到，感谢您！</div>
+      <div class="skip-link" onclick="goThanks()">跳过</div>
+    </div>
+  `;
+  document.getElementById('resultContent').innerHTML=html;
+  showScreen('resultScreen','questionScreen','up');
+  document.querySelector('.progress-wrap').classList.remove('show');
+  setTimeout(()=>{document.querySelectorAll('.dim-bar-fill').forEach(el=>{el.style.width=el.dataset.w})},100);
+  saveRecord(score,type,'');
+}
+
+function submitPhone(){
+  const phone=document.getElementById('phoneInput').value.trim();
+  if(!/^1\d{10}$/.test(phone)){document.getElementById('phoneInput').style.borderColor='var(--danger)';return}
+  document.getElementById('phoneRow').style.display='none';
+  document.getElementById('phoneDone').style.display='block';
+  if(allRecords.length>0){allRecords[allRecords.length-1].phone=phone;saveToStorage();pushToCloud(allRecords[allRecords.length-1])}
+}
+function goThanks(){showScreen('thanksScreen','resultScreen','left')}
+
+// ========== DATA ==========
+function buildRecord(score,type,phone){
+  const qs=questions;
+  const quizScore=calcQuizScore(answers);
+  const rec={submitted_at:new Date().toISOString(),score,type,phone,quiz_correct:quizScore.correct,quiz_total:quizScore.total};
+  questions.forEach(q=>{
+    if(q.type==='multi') rec[q.id]=(answers[q.id]||[]).map(i=>q.opts[i]).join('|');
+    else if(q.type==='quiz') rec[q.id]=q.opts[answers[q.id]]||'';
+    else rec[q.id]=q.opts[answers[q.id]]||'';
+  });
+  return rec;
+}
+function saveRecord(score,type,phone){const rec=buildRecord(score,type,phone);allRecords.push(rec);saveToStorage();pushToCloud(rec);console.log('[原点智学] 家长问卷:',JSON.stringify(rec,null,2))}
+function saveToStorage(){try{localStorage.setItem('ps_records_v2',JSON.stringify(allRecords))}catch(e){}}
+function pushToCloud(rec){
+  if(!LEANCLOUD_APP_ID)return;
+  fetch(LEANCLOUD_API+'/1.1/classes/ParentSurvey',{method:'POST',headers:{'Content-Type':'application/json','X-LC-Id':LEANCLOUD_APP_ID,'X-LC-Key':LEANCLOUD_APP_KEY},body:JSON.stringify(rec)}).then(r=>r.json()).then(d=>console.log('[云端] OK',d)).catch(e=>console.warn('[云端] fail',e));
+}
+function exportCSV(){
+  if(!allRecords.length){alert('暂无数据');return}
+  const h=Object.keys(allRecords[0]),rows=[h.join(',')];
+  allRecords.forEach(r=>{rows.push(h.map(k=>`"${String(r[k]||'').replace(/"/g,'""')}"`).join(','))});
+  const b=new Blob(['\uFEFF'+rows.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`家长问卷_${new Date().toLocaleDateString('zh-CN').replace(/\//g,'-')}.csv`;a.click();
+}
+</script>
+</body>
+</html>
